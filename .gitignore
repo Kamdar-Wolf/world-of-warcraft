@@ -1,0 +1,21 @@
+# Local data and secrets
+Archiv/
+archive.sqlite3*
+*.sqlite3
+*.sqlite
+*.db
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.idsig
+.kca-android-signing/
+.env
+.env.*
+local.properties
+__pycache__/
+*.py[cod]
+.gradle/
+**/build/
+.DS_Store
