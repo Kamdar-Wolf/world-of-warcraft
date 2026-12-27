@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kamdar Chat Archive</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--panel:#151a24;--line:#293243;--text:#e5e9f2;--muted:#93a1b7;--accent:#77d6bd;--chat-size:14px;--chat-font:system-ui;--chat-bg:#10151e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,Segoe UI,sans-serif}
+header{height:66px;display:flex;align-items:center;gap:14px;padding:0 24px;border-bottom:1px solid var(--line);background:#121722;position:sticky;top:0;z-index:5}
+.brand{font-size:19px;font-weight:750;white-space:nowrap} .mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1f3b39;color:var(--accent);margin-right:9px;font-weight:800}
+.spacer{flex:1}.status{color:var(--muted);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+button,input,select,textarea{font:inherit;color:inherit;background:#1a2130;border:1px solid #354053;border-radius:7px;padding:8px 11px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:#1b5649;border-color:#337b68;color:#dbfff2}button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 66px)}aside{border-right:1px solid var(--line);padding:18px 12px;background:#111620;position:sticky;top:66px;height:calc(100vh - 66px);overflow:auto}
+.side-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 10px 6px;font-weight:700}
+.nav{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:transparent;border:0;padding:9px 10px;margin:2px 0;color:#c7cfdf}.nav.active{background:#20332f;color:#aff2dd;border:1px solid #31554b;padding:8px 9px}.dot{width:8px;height:8px;display:block;border-radius:50%;flex:none}.num{margin-left:auto;font-size:11px;color:var(--muted)}
+main{padding:24px;min-width:0}.titlebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:26px;margin:0;font-weight:700;letter-spacing:-.7px}h2{font-size:16px;margin:0 0 12px}.summary{color:var(--muted);margin:7px 0 20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}.tools input[type=search]{flex:1;min-width:150px}.small{font-size:12px;color:var(--muted)}.mode{display:flex;gap:4px}label{display:inline-flex;align-items:center;gap:7px}input[type=checkbox]{accent-color:#6bcab0}
+.chat{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--chat-bg);font-family:var(--chat-font);font-size:var(--chat-size)}
+.chat-heading{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;border-bottom:1px solid var(--line);color:var(--muted);font:12px system-ui}
+.message{padding:10px 14px;display:grid;grid-template-columns:125px minmax(100px,160px) minmax(0,1fr);gap:10px;line-height:1.55;border-bottom:1px solid #28304080;align-items:start;overflow-wrap:anywhere;white-space:pre-wrap}.message:last-child{border-bottom:0}.message:hover{background:#ffffff05}.stamp{color:var(--muted);font-size:.83em;font-variant-numeric:tabular-nums}.channel{font-size:.86em;font-weight:650}.sender{font-weight:680}.item{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}.wh{color:#a7bfdb;font-size:.8em;margin-left:5px;text-decoration:none}.wh:hover{text-decoration:underline}
+.empty{padding:48px 18px;text-align:center;color:var(--muted);font:14px system-ui}.group-title{padding:14px;background:#242d3b;font:600 14px system-ui;display:flex;justify-content:space-between}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:12px 0}summary{cursor:pointer;padding:12px 15px;font-weight:600}.panel{padding:0 15px 15px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.panel textarea{width:100%;min-height:110px;resize:vertical}.panel input[type=color]{height:34px;padding:3px;width:44px}.panel select{max-width:200px}.panel .wide{width:100%}.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin:15px 0}
+#token{font-family:monospace;max-width:100%;overflow-wrap:anywhere}.meta{display:flex;gap:10px;flex-wrap:wrap}.meta span{color:var(--muted)}
+@media(max-width:850px){header{padding:0 12px;gap:8px}.brand{font-size:15px}.status{display:none}.layout{grid-template-columns:1fr}aside{height:auto;position:static;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto;align-items:center;gap:3px;padding:8px}.side-title{display:none}.nav{white-space:nowrap;width:auto;margin:0;flex:none}.num{margin-left:3px}main{padding:14px}.message{grid-template-columns:90px minmax(90px,1fr);gap:4px 10px}.message .body{grid-column:2}.stamp{grid-row:span 2}.chat-heading{padding:9px}.mark{display:none}}
+
+/* Compact chat-inspired mode: natural inline wrapping, no per-message cards. */
+body.compact header{height:42px;padding:0 12px;gap:8px}.compact .brand{font-size:15px}.compact .mark{width:24px;height:24px;border-radius:6px;margin-right:6px}.compact .status{font-size:11px;max-width:48%}
+.compact .layout{grid-template-columns:172px minmax(0,1fr);min-height:calc(100vh - 42px)}.compact aside{top:42px;height:calc(100vh - 42px);padding:7px}.compact .nav{padding:5px 7px;margin:0;font-size:12px}.compact .nav.active{padding:4px 6px}.compact .side-title{padding:8px 7px 3px;font-size:10px}
+.compact main{padding:10px 12px}.compact h1{font-size:17px}.compact .summary{font-size:12px;margin:2px 0 7px}.compact .tools{gap:4px;margin-bottom:5px}.compact button,.compact input,.compact select{font-size:12px;padding:4px 7px;border-radius:4px}.compact details{margin:5px 0;border-radius:5px}.compact summary{padding:5px 8px;font-size:12px}.compact .panel{padding:0 8px 8px}.compact .chat{border-radius:5px}.compact .chat-heading{padding:4px 8px;font-size:11px}
+.compact .message{display:block;padding:1px 5px;line-height:1.28;border:0;white-space:pre-wrap;overflow-wrap:anywhere}.compact .stamp,.compact .channel,.compact .body{display:inline;font-size:inherit;line-height:inherit}.compact .stamp{color:#8f98a9}.compact .channel{font-weight:400}.compact .sender{font-weight:400}.compact .wh{font-size:.76em;margin-left:3px}.compact .group-title{padding:4px 7px;font-size:12px}.compact .empty{padding:24px 8px}.compact .pager{margin:6px 0;gap:6px}.compact .chat{background:var(--chat-bg)}.compact #rows{max-height:calc(100vh - 240px);min-height:100px;overflow:auto}.compact.focus #rows{max-height:calc(100vh - 135px)}
+body.focus .layout{grid-template-columns:minmax(0,1fr)}body.focus aside{display:none}body.focus main{padding:6px 7px}
+body.focus .titlebar,body.focus .summary,body.focus #style,body.focus #import,body.focus .tools.extra{display:none}
+.status2{color:var(--muted);font-size:11px;padding:2px 12px;border-bottom:1px solid var(--line);background:#121722}.status2.ok{color:#77d6bd}.status2.bad{color:#e2af74}
+@media(max-width:850px){.compact .layout{grid-template-columns:1fr}.compact aside{height:auto;position:static}.compact .status{display:none}.compact main{padding:6px}.compact .message{display:block}.compact .nav{padding:4px 6px}}
+
+/* Multi-channel selection and parallel chat panes. */
+#channelPicker{position:relative;display:inline-block;margin:0;border:1px solid #354053;background:#1a2130;border-radius:7px;min-width:145px;max-width:100%;flex:0 1 auto}
+#channelPicker>summary{list-style:none;padding:8px 11px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#channelPicker>summary::-webkit-details-marker{display:none}
+#channelPicker>summary::after{content:" ▾";color:var(--muted)}
+.channel-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:20;width:min(315px,88vw);padding:9px;background:#1a2130;border:1px solid #3b475b;border-radius:8px;box-shadow:0 8px 30px #0009}
+.channel-menu-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}.channel-menu-actions button{white-space:nowrap}.channel-choices{max-height:270px;overflow:auto;display:flex;flex-direction:column;gap:2px}.channel-choice{padding:5px 4px;border-radius:4px;cursor:pointer;min-height:26px}.channel-choice:hover{background:#ffffff09}.channel-choice .num{margin-left:auto}.channel-choice input{margin:0 4px 0 0}.channel-choice .dot{flex:none}
+.navmark{width:12px;min-width:12px;color:var(--accent);font-size:11px;text-align:center}.selected-note{font-size:11px;color:var(--muted)}
+#rows.split-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:7px;padding:7px;align-items:start;max-height:none;overflow:visible}
+.channel-pane{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--chat-bg)}
+.channel-head{display:flex;align-items:center;gap:6px;padding:7px 9px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px;font-weight:600}.channel-head .num{font-weight:400;white-space:nowrap}.channel-scroll{height:clamp(170px,calc(100vh - 270px),68vh);overflow-y:auto;overscroll-behavior:contain}.channel-scroll .message{min-width:0}
+.channel-pane .message{display:block;padding:5px 7px;line-height:1.35;overflow-wrap:anywhere}.channel-pane .stamp,.channel-pane .channel,.channel-pane .body{display:inline}.channel-pane .stamp::after,.channel-pane .channel::after{content:" "}.channel-pages{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid var(--line);padding:3px 5px}
+.channel-pages button{padding:2px 6px;font-size:12px}.compact #channelPicker>summary{padding:4px 7px;font-size:12px}.compact #channelPicker{border-radius:4px;margin:0;min-width:130px}.compact .channel-menu{padding:6px}.compact #rows.split-rows{max-height:none;overflow:visible;min-height:100px;padding:4px;gap:5px}.compact .channel-head{padding:4px 6px;font-size:12px}.compact .channel-pane .message{padding:1px 5px;line-height:1.28}.compact .channel-pane .stamp::after,.compact .channel-pane .channel::after{content:none}.compact.focus .channel-scroll{height:clamp(170px,calc(100vh - 155px),83vh)}
+@media(max-width:580px){#rows.split-rows{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.channel-scroll{height:240px}}
+
+/* Archive tools: saved filters, tags, popouts and stats. */
+.sender.armory{color:inherit;text-decoration:none;cursor:pointer}.sender.armory:hover{text-decoration:underline;text-underline-offset:2px}
+.message .star{display:inline;padding:0 3px;margin:0 4px 0 0;background:none;border:0;color:#77869b;font:inherit;line-height:1;cursor:pointer;vertical-align:baseline}
+.message .star:not(.saved){opacity:.4}.message:hover .star{opacity:1}.message .star.saved{color:#f7d17c}.message .star:hover{color:#f7d17c}.message.bookmarked{box-shadow:inset 2px 0 #f7d17c}
+.message mark{background:#55421c;color:inherit;border-radius:2px;box-shadow:0 0 0 1px #b88d3e50}
+.message.keyword{background:#b88d3e0c}.message .body{min-width:0}
+#advancedTools{gap:5px}.group-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%}.group-controls input{min-width:130px;max-width:230px}.group-controls select{max-width:210px}
+#alerts input[type=text]{min-width:180px;flex:1}#alerts .panel{gap:8px}.alert-count{color:#f7d17c}
+#statsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));width:100%;gap:10px}
+.statbox{background:#10151e;border:1px solid var(--line);border-radius:7px;padding:10px;overflow:hidden}.statbox h3{margin:0 0 8px;font-size:13px;font-weight:650}.statrow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:5px 4px;isolation:isolate;font-size:12px}.statrow span:first-of-type{overflow-wrap:anywhere}.statbar{position:absolute;inset:2px auto 2px 0;z-index:-1;background:#34776738;border-radius:3px}.statmeta{color:var(--muted);font-size:12px}
+.popBtn{font-size:11px;padding:1px 5px;background:transparent;border-color:#354053;margin-left:3px;white-space:nowrap}
+body.popout #groups,body.popout #alerts,body.popout #stats,body.popout #advancedTools,body.popout #import,body.popout .titlebar,body.popout .summary,body.popout aside{display:none}
+body.popout .layout{grid-template-columns:minmax(0,1fr)}body.popout main{padding:6px}body.popout #rows{max-height:calc(100vh - 175px)}body.popout .channel-scroll{height:clamp(170px,calc(100vh - 210px),75vh)}
+body.focus #groups,body.focus #alerts,body.focus #stats,body.focus #advancedTools{display:none}
+.compact .statbox{padding:7px}.compact .group-controls input{max-width:175px}
+
+/* Chat-first workspace; no settings panels consume space in the chat. */
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;overflow:hidden;height:100dvh}header,body.compact header{position:static;flex:0 0 auto;min-height:44px;height:auto;padding:7px 12px;gap:7px;flex-wrap:wrap}
+.brand{font-size:15px}.mark{width:26px;height:26px;border-radius:6px;margin-right:6px}.status{max-width:40%;font-size:11px}
+.primary-tabs{display:flex;gap:2px;align-items:center;overflow-x:auto;flex:0 0 auto;white-space:nowrap;padding:0 7px;background:#111620;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.primary-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:10px 12px;font-size:12px;white-space:nowrap}
+.primary-tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:650}
+.layout,body.compact .layout{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,1fr);grid-template-columns:172px minmax(0,1fr);overflow:hidden}
+aside,body.compact aside{height:auto;min-height:0;top:auto;position:static;overflow:auto;padding:7px;align-self:stretch}
+main,body.compact main{display:flex;flex-direction:column;min-height:0;padding:7px 9px;overflow:auto}
+#chatPane{display:flex;flex:1;min-height:0;flex-direction:column;gap:5px}
+.titlebar{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.titlebar h1{font-size:16px}.titlebar .summary{font-size:11px;margin:0;color:var(--muted)}
+.tools,.compact .tools{margin:0;gap:4px;flex-wrap:wrap}.primary-filters input[type=search]{flex:1 1 165px;min-width:110px}.tools button,.tools input,.tools select{font-size:12px;padding:5px 7px}.extra-filters a{font-size:12px;color:var(--accent)}
+.chat,.compact .chat{display:flex;flex-direction:column;flex:1;min-height:0;border-radius:5px}
+.chat-heading,.compact .chat-heading{flex:0 0 auto;padding:5px 8px}
+#rows,.compact #rows,.compact.focus #rows{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+#rows.split-rows,.compact #rows.split-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));grid-auto-rows:minmax(200px,1fr);align-items:stretch;overflow:auto;max-height:none;min-height:0}
+.channel-pane{display:flex;flex-direction:column;min-height:0;max-height:100%}.channel-scroll,.compact.focus .channel-scroll{height:auto;flex:1;min-height:120px;max-height:none}.channel-head,.channel-pages{flex:0 0 auto}
+.pager,.compact .pager{flex:0 0 auto;margin:0;gap:6px}.pager button{padding:4px 8px;font-size:12px}
+.settings-panel{width:100%;max-width:1000px;margin:0 auto;padding:16px 10px}.settings-panel h1{font-size:20px;margin:0 0 16px}.settings-panel .panel{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px;gap:13px}.settings-panel .panel label{flex-wrap:wrap}.settings-panel .panel a{color:var(--accent)}.settings-panel .status2{font-size:12px;white-space:normal;padding:5px 0}.mobile-actions{display:flex;gap:6px;flex-wrap:wrap}
+body.settings-view aside{display:none}body.settings-view .layout,body.compact.settings-view .layout{grid-template-columns:minmax(0,1fr)}
+#chatOnlyMenu{display:none}
+body.chat-only{background:var(--chat-bg)}
+body.chat-only header,body.chat-only .primary-tabs,body.chat-only aside,body.chat-only .titlebar,body.chat-only .tools,body.chat-only .chat-heading,body.chat-only .pager,body.chat-only .channel-pages,body.chat-only .popBtn,body.chat-only .settings-panel{display:none!important}
+body.chat-only .layout,body.compact.chat-only .layout{grid-template-columns:minmax(0,1fr);height:100%;flex:1}
+body.chat-only main,body.compact.chat-only main{padding:0;overflow:hidden}
+body.chat-only #chatPane{gap:0;min-height:0;width:100%}
+body.chat-only .chat{border:0;border-radius:0}
+body.chat-only #rows{padding:3px 4px;max-height:none!important;height:auto}
+body.chat-only #rows.split-rows{padding:3px;grid-auto-rows:minmax(170px,1fr)}
+body.chat-only .channel-scroll{height:auto;flex:1;max-height:none!important}
+body.chat-only #chatOnlyMenu{display:block;position:fixed;top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));z-index:90;margin:0;border:1px solid #35405370;border-radius:6px;background:#151a24d9;opacity:.38;max-width:90vw}
+body.chat-only #chatOnlyMenu:hover,body.chat-only #chatOnlyMenu:focus-within,body.chat-only #chatOnlyMenu[open]{opacity:1}
+#chatOnlyMenu>summary{list-style:none;padding:2px 9px;font-size:17px;line-height:1.2;font-weight:700;min-width:28px;cursor:pointer}
+#chatOnlyMenu>summary::-webkit-details-marker{display:none}
+.only-menu{display:flex;flex-direction:column;gap:4px;padding:7px;min-width:175px}.only-menu button{padding:6px;text-align:left;font-size:12px}.only-menu .small{max-width:220px;overflow-wrap:anywhere}
+@media(max-width:850px){header,body.compact header{padding:4px 6px;gap:4px}.brand{font-size:13px;flex:1}.status{display:none}header .spacer{display:none}header button,body.compact header button{font-size:11px;padding:5px 6px}.primary-tabs button{padding:8px 10px}.layout,body.compact .layout{grid-template-columns:minmax(0,1fr)}aside,body.compact aside{display:none}main,body.compact main{padding:5px}.settings-panel{padding:8px 3px}.settings-panel .panel{padding:10px}.titlebar h1{font-size:15px}.primary-filters select{max-width:120px}.primary-filters #channelPicker{min-width:105px}#rows.split-rows,.compact #rows.split-rows{grid-template-columns:1fr;grid-auto-rows:minmax(220px,1fr)}.message{overflow-wrap:anywhere}}
+@media(max-width:520px){header,body.compact header{height:auto;min-height:42px;flex-wrap:wrap;justify-content:flex-end}.brand,.compact .brand{flex:1 0 100%;font-size:13px}.brand .mark{display:none}.primary-filters input[type=search]{flex:1 0 100%}.primary-filters select{max-width:145px}.primary-tabs{flex-shrink:0}.titlebar .summary{font-size:10px}}
+</style></head>
+<body>
+<header><div class="brand"><span class="mark">K</span>Kamdar Chat Archive</div><span class="status" id="status">Načítám archiv…</span><div class="spacer"></div><button id="sync" class="primary" aria-pressed="true">● Živě</button><button id="reload" title="Načíst nové zprávy">↻ Obnovit</button><button id="focus" title="Jen vybraný chat na celé ploše" aria-pressed="false">⛶ Jen chat</button><button id="popout" title="Otevřít pouze vybraný chat v novém okně">↗ Okno chatu</button></header>
+<nav class="primary-tabs" aria-label="Sekce">
+<button id="tabChat" role="tab" aria-selected="true">Chat</button><button id="tabGroups" role="tab" aria-selected="false">Skupiny</button><button id="tabAlerts" role="tab" aria-selected="false">Klíčová slova</button><button id="tabStats" role="tab" aria-selected="false">Statistiky</button><button id="tabStyle" role="tab" aria-selected="false">Vzhled</button><button id="tabImport" role="tab" aria-selected="false">Připojení a historie</button>
+</nav>
+<div class="layout"><aside id="nav" aria-label="Kanály"></aside><main>
+<section id="chatPane">
+<div class="titlebar"><h1 id="heading">Všechny zprávy</h1><p class="summary" id="summary"></p></div>
+<div class="tools primary-filters"><input type="search" id="search" placeholder="Hledat text, hráče, item…" aria-label="Hledat">
+<select id="category" aria-label="Kategorie"><option value="">Všechny kategorie</option></select><details id="channelPicker"><summary id="channelSummary">Všechny kanály</summary><div class="channel-menu"><div class="channel-menu-actions"><button id="allChannels" type="button">Všechny</button><span id="selectionCount" class="selected-note"></span><button id="closeChannels" type="button">Hotovo</button></div><div class="channel-choices" id="channelChoices"></div></div></details>
+<button id="filterToggle" aria-expanded="false">Další filtry ▾</button><button id="bookmarksOnly" aria-pressed="false" title="Pouze označené zprávy">☆ <span id="bookmarkCount">0</span></button><button id="clear" title="Zrušit filtry">×</button></div>
+<div class="tools extra-filters" id="extraFilters" hidden><input type="date" id="from" title="Od" aria-label="Datum od"><input type="date" id="to" title="Do" aria-label="Datum do"><label><input type="checkbox" id="items">Jen itemy</label><div class="mode"><button id="mix" aria-pressed="true">Společně</button><button id="split" aria-pressed="false">Vedle sebe</button></div><label><input type="checkbox" id="newest">Nejnovější první</label><label><input type="checkbox" id="follow" checked>Sledovat konec</label><button id="filtered">Filtrované TXT</button><a id="txtLink" href="Archiv.txt" target="_blank" rel="noopener">Celý TXT ↗</a><span id="alertCount" class="small alert-count"></span></div>
+<div class="chat"><div class="chat-heading"><span id="resultCount">Zprávy</span><span id="range"></span></div><div id="rows"></div></div>
+<div class="pager"><button id="prev">← Starší</button><span id="page" class="small"></span><button id="next">Novější →</button></div>
+</section>
+<section id="groups" class="settings-panel" hidden><h1>Vlastní skupiny kanálů</h1><div class="panel">
+<div class="group-controls"><select id="groupSelect" aria-label="Uložená skupina"><option value="">Vyber skupinu</option></select><button id="groupLoad">Zobrazit</button><button id="groupWindow">↗ Otevřít okno</button><button id="groupDelete">Smazat</button></div>
+<div class="group-controls"><input id="groupName" type="text" maxlength="60" placeholder="Název skupiny"><button id="groupSave">Uložit aktuální výběr</button><span id="groupResult" class="small" role="status"></span></div>
+</div></section><section id="alerts" class="settings-panel" hidden><h1>Klíčová slova a upozornění</h1><div class="panel">
+<label class="wide">Klíčová slova (odděluj čárkou; jméno postavy přidej jako klíčové slovo)<input id="keywords" type="text" maxlength="1200" placeholder="Kamdar, dungeon, Battered Hilt"></label>
+<label><input type="checkbox" id="highlightKeywords">Zvýraznění</label><label><input type="checkbox" id="soundAlerts">Zvuk při nové shodě</label>
+<button id="testSound">Otestovat zvuk</button><span id="soundStatus" class="small"></span>
+</div></section><section id="stats" class="settings-panel" hidden><h1>Statistiky komunikace</h1><div class="panel">
+<label><input type="checkbox" id="statsFiltered">Pouze aktuální filtr</label><span id="statsSummary" class="small"></span>
+<div id="statsGrid"></div></div></section><section id="style" class="settings-panel" hidden><h1>Vzhled a formátování</h1><div class="panel"><label><input type="checkbox" id="compactSetting">Kompaktní řádky</label>
+<label>Velikost <select id="size"><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option></select></label>
+<label>Písmo <select id="font"><option value="system-ui">Výchozí</option><option value="Segoe UI">Segoe UI</option><option value="Consolas">Consolas</option><option value="Georgia">Georgia</option></select></label>
+<label><input type="checkbox" id="timestamps">Časy</label><label><input type="checkbox" id="classes">Barvy tříd</label><label><input type="checkbox" id="gamecolors">Barvy itemů a textu</label>
+<label>Pozadí <input type="color" id="bg"></label><label>Barva kategorie/kanálu <select id="colorTarget"></select><input type="color" id="customColor"></label><button id="resetStyle">Výchozí vzhled</button>
+</div></section><section id="import" class="settings-panel" hidden><h1>Připojení a import historie</h1><div class="panel">
+<div class="wide status2" id="bridgeStatus">Čekám na stav přenosu…</div><div class="wide small" id="transportInfo"></div><div class="wide small" id="connectionInfo">Pro živou synchronizaci otevři archiv pomocí START.bat.</div>
+<div class="wide small"><a href="/health" target="_blank" rel="noopener" style="color:var(--accent)">Ověřit server</a> · Pokud server běží, ale chat nepřichází, použij /kca bridge mini a zapni optický přenos při spuštění START.bat.</div>
+<div class="wide" id="tokenWrap" hidden><label>Token pro LastHaven <code id="token"></code></label> <button id="copyToken">Kopírovat</button></div>
+<label><input type="checkbox" id="fullreload">Náhradní obnova celé stránky (při blokování API; zavři tento panel)</label>
+<textarea id="paste" placeholder="Vlož export z /kca (KCA1) nebo běžný WoWChatLog.txt…"></textarea>
+<button id="doImport" class="primary">Importovat vložený text</button><label>Soubory TXT / JSONL / HTML <input type="file" id="file" accept=".txt,.log,.jsonl,.json,.html,.htm" multiple></label><div class="wide small">Import přidává zprávy do trvalého archivu. Načteš-li JSONL z Google Disku nebo starší Archiv.html, zachovají se původní ID.</div><button id="reloadHistory">Znovu načíst celou historii</button><a id="jsonlLink" href="Archiv.jsonl" download>Stáhnout celý archiv JSONL</a><div class="wide" id="androidActions" hidden><div class="mobile-actions"><button data-native="start">Spustit záznam</button><button data-native="stop">Zastavit záznam</button><button data-native="drive">Google Disk</button><button data-native="sync">Synchronizovat</button><button data-native="folder">Otevřít Disk</button><button data-native="import">Import souborů</button><button data-native="export">Export archivu</button><button data-native="browser">Otevřít v prohlížeči</button></div></div><span id="importResult" class="small" role="status"></span>
+</div></section></main></div>
+<details id="chatOnlyMenu"><summary aria-label="Ovládání čistého chatu" title="Ovládání čistého chatu">⋯</summary><div class="only-menu">
+<span id="onlyTitle" class="small"></span><span id="onlyPage" class="small"></span><button id="onlyPrev">← Starší zprávy</button><button id="onlyNext">Novější zprávy →</button><button id="onlyLive">Sledovat konec</button><button id="onlyFullscreen">⛶ Celá obrazovka</button><button id="onlyExit">Zpět do archivu</button></div></details>
+<script id="data" type="application/json">__KCA_EMBEDDED_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const android=typeof KCAAndroid!=='undefined';
+const PALETTE={SAY:'#ffffff',GUILD:'#40ff40',OFFICER:'#40c040',PARTY:'#aaaaff',PARTY_LEADER:'#76baff',YELL:'#ff5050',EMOTE:'#ff8040',TEXT_EMOTE:'#ff8040',WHISPER:'#ff80ff',WHISPER_INFORM:'#ff80ff',RAID:'#ff8040',RAID_LEADER:'#ff6030',RAID_WARNING:'#ff6030',BATTLEGROUND:'#ff8000',CHANNEL:'#ffc0c0',SYSTEM:'#ffff80',LOOT:'#40ff40',ACHIEVEMENT:'#ffff00',SKILL:'#8888ff',UNKNOWN:'#a3acbb'};
+const LABEL={SAY:'Say',GUILD:'Guild',PARTY:'Party',PARTY_LEADER:'Party leader',YELL:'Yell',EMOTE:'Emote',TEXT_EMOTE:'Text emote',WHISPER:'Whisper',WHISPER_INFORM:'Whisper (odesláno)',CHANNEL:'Globální kanály',SYSTEM:'Systém',UNKNOWN:'Ostatní / nerozpoznané'};
+const label=k=>LABEL[k]||k.replaceAll('_',' ').toLowerCase().replace(/^./,x=>x.toUpperCase());
+const itemURL=link=>{const m=/^item:(\d+)(?::|$)/.exec(link);return m&&Number(m[1])>0?'https://www.wowhead.com/wotlk/item='+m[1]:''};
+const markup=/\|c([0-9a-f]{8})|\|r|\|H([^|]+)\|h([\s\S]*?)\|h|\|T[\s\S]*?\|t|\|A[\s\S]*?\|a|\|\||\|n/gi;
+const plain=(s,links=false)=>String(s||'').replace(new RegExp(markup.source,markup.flags),(x,c,l,n)=>l?(n+(links&&itemURL(l)?' ('+itemURL(l)+')':'')):x==='||'?'|':x==='|n'?'\n':'');
+const params=new URLSearchParams(location.search||'');
+const popoutMode=params.get('panel')==='1'||(location.pathname||'')==='/chat';
+let chatOnly=popoutMode,activeTab='chat';
+let popupChannels=[];try{const p=JSON.parse(params.get('channels')||'[]');if(Array.isArray(p))popupChannels=p.filter(c=>typeof c==='string').slice(0,100)}catch{}
+const storageGet=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??fallback}catch{return fallback}};
+const storageSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let bookmarks=new Set(storageGet('kca-bookmarks-v1',[]).filter?.(x=>typeof x==='string')||[]);
+let groups=storageGet('kca-groups-v1',[]);if(!Array.isArray(groups))groups=[];
+groups=groups.filter(g=>g&&typeof g.name==='string'&&Array.isArray(g.channels));
+let alertPrefs={keywords:'Kamdar',highlight:true,sound:false,...storageGet('kca-alerts-v1',{})};
+let onlyBookmarks=false,alertMatches=0,audio=null,lastAlert=0,initialPoll=true,archiveId='';
+let rows=JSON.parse($('data').textContent);let serverOk=false,token='',live=location.protocol!=='file:',sync=live,busy=false,page=Number.MAX_SAFE_INTEGER,mode='mix',filtered=[];
+const chosenChannels=new Set(),channelPages=new Map();
+let view={channels:[],mode:'mix',category:'',newest:false,follow:true};
+try{view={...view,...JSON.parse(localStorage.getItem('kca-view-v2')||'{}')}}catch{}
+if(popoutMode){view={channels:popupChannels,mode:params.get('mode')==='split'?'split':'mix',category:params.get('category')||'',newest:params.get('newest')==='1',follow:true}}
+if(Array.isArray(view.channels))for(const c of view.channels)if(typeof c==='string')chosenChannels.add(c);
+mode=view.mode==='split'?'split':'mix';
+if(popoutMode&&typeof document!=='undefined')document.title=(popupChannels.join(' + ')||'Všechny zprávy')+' – Kamdar Chat Archive';
+let categoryChoice=typeof view.category==='string'?view.category:'';
+$('newest').checked=!!view.newest;$('follow').checked=view.follow!==false;
+if(popoutMode){$('search').value=params.get('q')||'';$('from').value=params.get('from')||'';$('to').value=params.get('to')||'';$('items').checked=params.get('items')==='1';onlyBookmarks=params.get('bookmarks')==='1';}
+function persistView(){
+ if(popoutMode)return;
+ try{localStorage.setItem('kca-view-v2',JSON.stringify({channels:[...chosenChannels],mode,category:categoryChoice,newest:$('newest').checked,follow:$('follow').checked}))}catch{}
+}
+function resetPages(){page=Number.MAX_SAFE_INTEGER;channelPages.clear()}
+function toggleChannel(name){
+ if(chosenChannels.has(name))chosenChannels.delete(name);else chosenChannels.add(name);
+ categoryChoice='';resetPages();persistView();update(true);
+}
+function setAllChannels(){chosenChannels.clear();categoryChoice='';resetPages();persistView();update(true)}
+
+const defaults={compact:true,focus:false,fullreload:false,size:'14',font:'system-ui',timestamps:true,classes:true,gamecolors:true,bg:'#10151e',colors:{}};
+let prefs={...defaults,colors:{}};try{prefs={...prefs,...JSON.parse(localStorage.getItem('kca-format-v1')||'{}')}}catch{}
+if(!prefs.colors||typeof prefs.colors!=='object')prefs.colors={};
+const colorOk=s=>/^#[0-9a-f]{6}$/i.test(s||'');
+const col=r=>prefs.colors['channel:'+r.channel]||prefs.colors['category:'+r.category]||(colorOk(r.color)?r.color:PALETTE[r.category])||'#e4e9f2';
+function elem(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function keywords(){return [...new Set(String(alertPrefs.keywords||'').split(/[;,\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean))].sort((a,b)=>b.length-a.length).slice(0,50)}
+function keywordMatch(r){const t=(plain(r.message)+' '+r.author).toLowerCase();return keywords().some(k=>t.includes(k))}
+function highlightText(target,text,color){
+ const words=alertPrefs.highlight?keywords():[];
+ let at=0,lower=text.toLowerCase();
+ function add(text,mark){if(!text)return;const s=elem(mark?'mark':'span','',text);s.style.color=color;target.append(s)}
+ while(at<text.length&&words.length){let start=-1,len=0;for(const k of words){const i=lower.indexOf(k,at);if(i>=0&&(start<0||i<start||(i===start&&k.length>len))){start=i;len=k.length}}
+  if(start<0)break;add(text.slice(at,start),false);add(text.slice(start,start+len),true);at=start+len
+ }
+ add(text.slice(at),false);
+}
+const isPlayer=r=>!!r.author&&r.author!=='KCA'&&['SAY','YELL','GUILD','OFFICER','GUILD_ACHIEVEMENT','ACHIEVEMENT','PARTY','PARTY_LEADER','RAID','RAID_LEADER','RAID_WARNING','BATTLEGROUND','BATTLEGROUND_LEADER','CHANNEL','WHISPER','WHISPER_INFORM','EMOTE','TEXT_EMOTE','LOOT'].includes(r.category);
+function armoryURL(name){const u=new URL('https://lasthavens.com/armory/character');u.searchParams.set('name',name.split('-')[0]);return u.href}
+function toggleBookmark(id){if(bookmarks.has(id))bookmarks.delete(id);else bookmarks.add(id);storageSet('kca-bookmarks-v1',[...bookmarks]);update()}
+function playSound(){
+ if(!audio||audio.state!=='running')return false;
+ try{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.13,audio.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.20);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.22);return true}catch{return false}
+}
+async function unlockAudio(test=false){
+ try{const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('Zvuk není podporován');if(!audio)audio=new A();await audio.resume();if(audio.state!=='running')throw Error('Prohlížeč čeká na kliknutí');$('soundStatus').textContent='Zvuk připraven.';if(test)playSound();return true}catch(e){$('soundStatus').textContent=e.message;return false}
+}
+function arrivalAlerts(batch){
+ if(initialPoll||popoutMode)return;
+ let n=0;const now=Date.now();
+ for(const r of batch){
+  // Replay can arrive late. Old history should not ring for every imported row.
+  const t=new Date(r.time.replace(' ','T')).getTime();
+  if(keywordMatch(r)&&Number.isFinite(t)&&Math.abs(now-t)<=120000)n++;
+ }
+ if(n){alertMatches+=n;$('alertCount').textContent=alertMatches+' nových shod';if(alertPrefs.sound&&now-lastAlert>1500){if(playSound())lastAlert=now;else $('soundStatus').textContent='Pro zvuk klikni na Otestovat zvuk.'}}
+}
+function openChannelsWindow(channels,keepFilters=false){
+ const u=new URL(location.href);if(local&&!android)u.pathname='/chat';
+ u.search='';u.searchParams.set('panel','1');u.searchParams.set('channels',JSON.stringify([...channels]));
+ u.searchParams.set('mode',keepFilters?mode:channels.length>1?'split':'mix');
+ u.searchParams.set('newest',$('newest').checked?'1':'0');
+ if(keepFilters){for(const [k,v] of [['category',categoryChoice],['q',$('search').value],['from',$('from').value],['to',$('to').value],['items',$('items').checked?'1':''],['bookmarks',onlyBookmarks?'1':'']])if(v)u.searchParams.set(k,v)}
+ if(android){KCAAndroid.openChatWindow(u.search);return}
+ window.open(u.href,'_blank','popup,width=900,height=680,noopener');
+}
+function saveGroup(){
+ const name=$('groupName').value.trim();if(!name){$('groupResult').textContent='Zadej název.';return}
+ const idx=groups.findIndex(g=>g.name===name),group={name,channels:[...chosenChannels]};
+ if(!group.channels.length){$('groupResult').textContent='Nejdříve vyber alespoň jeden kanál.';return}
+ if(idx>=0)groups[idx]=group;else groups.push(group);
+ storageSet('kca-groups-v1',groups);renderGroups();$('groupSelect').value=name;$('groupResult').textContent='Uloženo: '+name;
+}
+function renderGroups(){opts($('groupSelect'),groups.map(g=>[g.name,g.name]),'Vyber skupinu')}
+function activeGroup(){return groups.find(g=>g.name===$('groupSelect').value)}
+function loadGroup(g){if(!g)return;chosenChannels.clear();for(const c of g.channels)chosenChannels.add(c);categoryChoice='';resetPages();persistView();switchTab('chat');update(true)}
+function drawStats(){
+ const data=$('statsFiltered').checked?filtered:rows,root=$('statsGrid');root.replaceChildren();
+ const count=(arr,key)=>{const a=new Map();for(const r of arr){const k=key(r);if(k)a.set(k,(a.get(k)||0)+1)}return a};
+ const ranked=(m,n)=>[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,n);
+ const box=(title,vals,limit)=>{const el=elem('div','statbox');el.append(elem('h3','',title));const max=Math.max(1,...vals.map(v=>v[1]));for(const [k,n] of vals.slice(0,limit)){const line=elem('div','statrow'),bar=elem('div','statbar');bar.style.width=(100*n/max)+'%';line.append(bar,elem('span','',k),elem('span','',n.toLocaleString('cs-CZ')));el.append(line)}if(!vals.length)el.append(elem('div','small','Bez dat'));root.append(el)};
+ const players=count(data,r=>isPlayer(r)?r.author:'');const chans=count(data,r=>r.channel);
+ $('statsSummary').textContent=data.length.toLocaleString('cs-CZ')+' zpráv • '+players.size+' hráčů • '+chans.size+' kanálů • '+data.filter(r=>/\|Hitem:\d+/i.test(r.message)).length+' zpráv s itemy';
+ box('Nejaktivnější hráči',ranked(players,15),15);box('Kanály',ranked(chans,20),20);
+ box('Kategorie',ranked(count(data,r=>label(r.category)),20),20);
+ const days=[...count(data,r=>r.time.slice(0,10))].sort((a,b)=>a[0].localeCompare(b[0])).slice(-14);
+ box('Posledních 14 dnů se zprávami',days,14);
+ const hours=count(data,r=>{const h=r.time.match(/ (\d{2}):/);return h?h[1]+':00':''});
+ box('Hodiny dne (všechny dny)',Array.from({length:24},(_,i)=>{const h=String(i).padStart(2,'0')+':00';return [h,hours.get(h)||0]}),24);
+}
+function rich(target,msg,base){
+ let re=new RegExp(markup.source,markup.flags),m,last=0,color=base;
+ const add=(text)=>{if(text)highlightText(target,text,color)};
+ while((m=re.exec(msg))){
+  add(msg.slice(last,m.index));last=re.lastIndex;
+  if(m[1]){if(prefs.gamecolors)color='#'+m[1].slice(2)}
+  else if(m[0]==='|r')color=base;
+  else if(m[2]){
+   const url=itemURL(m[2]);
+   if(url){const a=elem('a','item');a.style.color=color;highlightText(a,plain(m[3]),color);a.href=url;a.target='_blank';a.rel='noopener noreferrer';target.append(a);const w=elem('a','wh','[Wowhead]');w.href=url;w.target='_blank';w.rel='noopener noreferrer';target.append(w)}
+   else add(plain(m[3]));
+  }else if(m[0]==='||')add('|');else if(m[0]==='|n')add('\n');
+ }
+ add(msg.slice(last));
+}
+const SHORT={SAY:'S',GUILD:'G',OFFICER:'O',PARTY:'P',PARTY_LEADER:'PL',RAID:'R',RAID_LEADER:'RL',RAID_WARNING:'RW',YELL:'Y',EMOTE:'E',TEXT_EMOTE:'E',WHISPER:'W',WHISPER_INFORM:'W→',BATTLEGROUND:'BG',BATTLEGROUND_LEADER:'BGL',SYSTEM:'SYS',LOOT:'LOOT',ACHIEVEMENT:'ACH',SKILL:'SKILL'};
+function message(r){
+ const saved=bookmarks.has(r.id);const row=elem('article','message'+(saved?' bookmarked':'')+(alertPrefs.highlight&&keywordMatch(r)?' keyword':''));
+ const clock=(r.time.match(/\d{1,2}:\d{2}:\d{2}/)||[r.time])[0];
+ const stamp=elem('span','stamp',prefs.timestamps?(prefs.compact?'['+clock+'] ':r.time):'');
+ const channel=elem('span','channel',prefs.compact?'['+(r.category==='CHANNEL'?r.channel:(SHORT[r.category]||r.channel||label(r.category)))+'] ':(r.channel||label(r.category)));channel.style.color=col(r);
+ const body=elem('span','body');
+ const star=elem('button','star'+(saved?' saved':''),saved?'★':'☆');star.type='button';star.title=saved?'Odebrat záložku':'Přidat záložku';star.setAttribute('aria-label',star.title);star.setAttribute('aria-pressed',String(saved));star.onclick=()=>toggleBookmark(r.id);body.append(star);
+ if(r.author){
+  if(prefs.compact){const lead=elem('span','sender','['+(r.level?r.level+':':''));lead.style.color=col(r);body.append(lead)}
+  const a=elem(isPlayer(r)?'a':'span','sender'+(isPlayer(r)?' armory':''),r.author+(prefs.compact?'':': '));if(isPlayer(r)){a.href=armoryURL(r.author);a.target='_blank';a.rel='noopener noreferrer';a.title='Armory: '+r.author}a.style.color=prefs.classes&&colorOk(r.authorColor)?r.authorColor:col(r);body.append(a);
+  if(prefs.compact){const end=elem('span','sender',']: ');end.style.color=col(r);body.append(end)}
+ }
+ rich(body,r.message,col(r));row.append(stamp,channel,body);return row;
+}
+function opts(select,options,placeholder){let old=select.value;select.replaceChildren(new Option(placeholder,''));for(const [v,t] of options)select.append(new Option(t,v));if([...select.options].some(o=>o.value===old))select.value=old}
+function makeNav(){
+ const counts=new Map(),cats=new Map(),first=new Map();
+ for(const r of rows){counts.set(r.channel,(counts.get(r.channel)||0)+1);cats.set(r.category,(cats.get(r.category)||0)+1);if(!first.has(r.channel))first.set(r.channel,r)}
+ // Keep explicitly selected empty channels visible across reload/filter changes.
+ for(const k of chosenChannels)if(!counts.has(k))counts.set(k,0);
+ if(categoryChoice&&!cats.has(categoryChoice))cats.set(categoryChoice,0);
+ const nav=$('nav'),navX=nav.scrollLeft,navY=nav.scrollTop;nav.replaceChildren();
+ const item=(text,count,color,active,action,checkable=false)=>{
+  const b=elem('button','nav'+(active?' active':''));b.setAttribute('aria-pressed',String(active));b.type='button';
+  const d=elem('span','dot');d.style.background=color;
+  if(checkable)b.append(elem('span','navmark',active?'✓':''));
+  b.append(d,elem('span','',text),elem('span','num',count));b.onclick=action;nav.append(b);
+ };
+ item('Všechny zprávy',rows.length,'#77d6bd',!chosenChannels.size&&!categoryChoice,setAllChannels);
+ if(groups.length){nav.append(elem('div','side-title','Moje skupiny'));for(const g of groups)item(g.name,rows.filter(r=>g.channels.includes(r.channel)).length,'#77d6bd',!categoryChoice&&chosenChannels.size===g.channels.length&&g.channels.every(c=>chosenChannels.has(c)),()=>loadGroup(g));}
+ nav.append(elem('div','side-title','Kategorie'));
+ for(const [k,n] of [...cats].sort((a,b)=>a[0].localeCompare(b[0])))item(label(k),n,prefs.colors['category:'+k]||PALETTE[k]||'#8393ae',categoryChoice===k,()=>{
+   categoryChoice=categoryChoice===k?'':k;chosenChannels.clear();resetPages();persistView();update(true)
+ });
+ nav.append(elem('div','side-title','Kanály • více výběrů'));
+ const choices=$('channelChoices');const lastScroll=choices.scrollTop;choices.replaceChildren();
+ for(const [k,n] of [...counts].sort((a,b)=>a[0].localeCompare(b[0]))){
+   const color=prefs.colors['channel:'+k]||col(first.get(k)||{});
+   item(k,n,color,chosenChannels.has(k),()=>toggleChannel(k),true);
+   const l=elem('label','channel-choice');const cb=elem('input');cb.type='checkbox';cb.checked=chosenChannels.has(k);cb.onchange=()=>toggleChannel(k);
+   const d=elem('span','dot');d.style.background=color;
+   l.append(cb,d,elem('span','',k),elem('span','num',n));choices.append(l);
+ }
+ choices.scrollTop=lastScroll;nav.scrollLeft=navX;nav.scrollTop=navY;
+ if(!counts.size)choices.append(elem('div','small','Zatím žádné kanály.'));
+ $('channelSummary').textContent=chosenChannels.size===0?'Všechny kanály':chosenChannels.size===1?[...chosenChannels][0]:'Kanály: '+chosenChannels.size;
+ $('selectionCount').textContent=chosenChannels.size?'Vybráno '+chosenChannels.size:'Bez omezení';
+ opts($('category'),[...cats.keys()].sort().map(k=>[k,label(k)]),'Všechny kategorie');$('category').value=categoryChoice;
+ opts($('colorTarget'),[...cats.keys()].sort().map(k=>['category:'+k,'Kategorie: '+label(k)]).concat([...counts.keys()].sort().map(k=>['channel:'+k,'Kanál: '+k])),'Vyber barvu');
+ $('colorTarget').value&&showColor();
+}
+function rowMatches(r,q,cat,channels,from,to,items){
+ return (!cat||r.category===cat)&&(!channels.size||channels.has(r.channel))&&(!from||r.time.slice(0,10)>=from)&&(!to||r.time.slice(0,10)<=to)&&(!items||/\|Hitem:\d+/i.test(r.message))&&(!onlyBookmarks||bookmarks.has(r.id))&&(!q||[r.author,r.channel,r.category,plain(r.message,true),r.message,r.character].join(' ').toLowerCase().includes(q));
+}
+function update(advance=false){
+ $('bookmarkCount').textContent=bookmarks.size;$('bookmarksOnly').setAttribute('aria-pressed',String(onlyBookmarks));makeNav();const q=$('search').value.toLowerCase(),from=$('from').value,to=$('to').value;
+ filtered=rows.filter(r=>rowMatches(r,q,categoryChoice,chosenChannels,from,to,$('items').checked));
+ const newest=$('newest').checked,follow=$('follow').checked;
+ filtered.sort((a,b)=>(a.time.localeCompare(b.time)||a.seq-b.seq)*(newest?-1:1));
+ const PAGE=200,root=$('rows'),oldScroll=root.scrollTop;
+ const oldPaneScroll=new Map(Array.from(root.querySelectorAll('.channel-scroll')).map(e=>[e.dataset.channel,e.scrollTop]));
+ root.replaceChildren();root.classList.toggle('split-rows',mode==='split');
+ $('heading').textContent=chosenChannels.size===1?[...chosenChannels][0]:chosenChannels.size?'Vybrané kanály ('+chosenChannels.size+')':categoryChoice?label(categoryChoice):'Všechny zprávy';
+ $('summary').textContent=rows.length.toLocaleString('cs-CZ')+' zpráv v archivu • '+new Set(rows.map(r=>r.channel)).size+' kanálů • '+new Set(rows.map(r=>r.author).filter(Boolean)).size+' hráčů';
+ $('resultCount').textContent=filtered.length.toLocaleString('cs-CZ')+' odpovídajících zpráv';
+ $('mix').setAttribute('aria-pressed',String(mode==='mix'));$('split').setAttribute('aria-pressed',String(mode==='split'));
+ const pager=$('prev').parentElement;pager.hidden=mode==='split';pager.style.display=mode==='split'?'none':'';
+ if(mode==='mix'){
+  const pages=Math.max(1,Math.ceil(filtered.length/PAGE));
+  if(advance&&follow)page=newest?0:pages-1;
+  page=Math.max(0,Math.min(page,pages-1));
+  const segment=filtered.slice(page*PAGE,(page+1)*PAGE);
+  if(!segment.length)root.append(elem('div','empty',rows.length?'Žádná zpráva neodpovídá filtrům.':'Zatím žádné zprávy. Připoj log nebo vlož export z addonu.'));
+  else for(const r of segment)root.append(message(r));
+  $('range').textContent=segment.length?(page*PAGE+1)+'–'+(page*PAGE+segment.length):'0';
+  $('page').textContent='Strana '+(page+1)+' / '+pages;$('prev').disabled=page===0;$('next').disabled=page>=pages-1;$('prev').textContent=newest?'← Novější':'← Starší';$('next').textContent=newest?'Starší →':'Novější →';
+  root.scrollTop=advance&&follow?(newest?0:root.scrollHeight):oldScroll;
+ }else{
+  const groups=new Map();
+  if(chosenChannels.size)for(const k of chosenChannels)groups.set(k,[]);
+  else for(const k of [...new Set(filtered.map(r=>r.channel))].sort((a,b)=>a.localeCompare(b)))groups.set(k,[]);
+  for(const r of filtered){if(!groups.has(r.channel))groups.set(r.channel,[]);groups.get(r.channel).push(r)}
+  $('range').textContent=groups.size+' panelů';
+  if(!groups.size)root.append(elem('div','empty','Žádná zpráva neodpovídá filtrům.'));
+  for(const [k,rs] of groups){
+   const pages=Math.max(1,Math.ceil(rs.length/PAGE));let cp=channelPages.has(k)?channelPages.get(k):newest?0:pages-1;
+   if(advance&&follow)cp=newest?0:pages-1;
+   cp=Math.max(0,Math.min(cp,pages-1));channelPages.set(k,cp);
+   const pane=elem('section','channel-pane'),head=elem('div','channel-head'),dot=elem('span','dot');
+   dot.style.background=prefs.colors['channel:'+k]||col(rows.find(r=>r.channel===k)||{});
+   head.append(dot,elem('span','',k),elem('span','num',rs.length+' zpráv'));const pop=elem('button','popBtn','↗');pop.title='Samostatné okno: '+k;pop.onclick=()=>openChannelsWindow([k]);head.append(pop);
+   const sc=elem('div','channel-scroll');sc.dataset.channel=k;
+   const segment=rs.slice(cp*PAGE,(cp+1)*PAGE);
+   if(!segment.length)sc.append(elem('div','empty','Žádné odpovídající zprávy.'));
+   else for(const r of segment)sc.append(message(r));
+   const controls=elem('div','channel-pages'),prev=elem('button','','←'),next=elem('button','','→');
+   prev.type=next.type='button';prev.disabled=cp===0;next.disabled=cp>=pages-1;
+   prev.title='Předchozí strana';next.title='Další strana';
+   prev.onclick=()=>{$('follow').checked=false;channelPages.set(k,cp-1);persistView();update()};
+   next.onclick=()=>{$('follow').checked=false;channelPages.set(k,cp+1);persistView();update()};
+   controls.append(prev,elem('span','small','Strana '+(cp+1)+'/'+pages),next);
+   pane.append(head,sc,controls);root.append(pane);
+   sc.scrollTop=advance&&follow?(newest?0:sc.scrollHeight):(oldPaneScroll.get(k)||0);
+  }
+ }
+ $('onlyTitle').textContent=$('heading').textContent;$('onlyPage').textContent=mode==='mix'?$('page').textContent:$('range').textContent;$('onlyLive').textContent=follow?'Sleduji konec · zapnuto':'Sledovat konec';
+ if(activeTab==='stats')drawStats();
+}
+function showColor(){const k=$('colorTarget').value;let r=rows.find(r=>k.startsWith('category:')?r.category===k.slice(9):r.channel===k.slice(8));$('customColor').value=(prefs.colors[k]||col(r||{})||'#e4e9f2')}
+function applyStyle(){
+ document.body.classList.toggle('compact',!!prefs.compact);
+ $('compactSetting').checked=!!prefs.compact;$('focus').setAttribute('aria-pressed',String(chatOnly));$('fullreload').checked=!!prefs.fullreload;
+ for(const id of ['size','font','bg'])$(id).value=prefs[id];for(const id of ['timestamps','classes','gamecolors'])$(id).checked=!!prefs[id];
+ document.documentElement.style.setProperty('--chat-size',(Number(prefs.size)||14)+'px');document.documentElement.style.setProperty('--chat-font',prefs.font);document.documentElement.style.setProperty('--chat-bg',prefs.bg);
+ if(!popoutMode)try{localStorage.setItem('kca-format-v1',JSON.stringify(prefs))}catch{};update()
+}
+$('compactSetting').onchange=()=>{prefs.compact=$('compactSetting').checked;applyStyle()};
+const tabs={chat:'tabChat',groups:'tabGroups',alerts:'tabAlerts',stats:'tabStats',style:'tabStyle',import:'tabImport'};
+function switchTab(name){
+ if(!Object.prototype.hasOwnProperty.call(tabs,name))name='chat';activeTab=name;
+ $('chatPane').hidden=name!=='chat';for(const k of Object.keys(tabs)){if(k!=='chat')$(k).hidden=k!==name;$(tabs[k]).setAttribute('aria-selected',String(k===name))}
+ document.body.classList.toggle('settings-view',name!=='chat');if(name==='stats')drawStats();
+}
+function setChatOnly(on){
+ chatOnly=!!on;if(chatOnly)switchTab('chat');document.body.classList.toggle('chat-only',chatOnly);
+ $('focus').setAttribute('aria-pressed',String(chatOnly));$('chatOnlyMenu').open=false;
+ if(android){try{KCAAndroid.setChatOnly(chatOnly)}catch{}}
+ update(true);
+}
+function exitChatOnly(){
+ if(popoutMode){const u=new URL(location.href);u.search='';if(!android&&u.pathname==='/chat')u.pathname='/';location.href=u.href;return}
+ setChatOnly(false);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+}
+function onlyTurn(older){
+ const newest=$('newest').checked,delta=(older?1:-1)*(newest?1:-1);$('follow').checked=false;
+ if(mode==='mix')page+=delta;
+ else for(const [k,v] of channelPages)channelPages.set(k,v+delta);
+ persistView();update();
+}
+for(const [k,id] of Object.entries(tabs))$(id).onclick=()=>switchTab(k);
+$('focus').onclick=()=>setChatOnly(true);
+$('onlyExit').onclick=exitChatOnly;$('onlyPrev').onclick=()=>onlyTurn(true);$('onlyNext').onclick=()=>onlyTurn(false);
+$('onlyLive').onclick=()=>{$('follow').checked=true;persistView();update(true);$('chatOnlyMenu').open=false};
+$('onlyFullscreen').onclick=()=>{if(android){KCAAndroid.setChatOnly(true);$('chatOnlyMenu').open=false;return}const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});$('chatOnlyMenu').open=false};
+$('filterToggle').onclick=()=>{$('extraFilters').hidden=!$('extraFilters').hidden;$('filterToggle').setAttribute('aria-expanded',String(!$('extraFilters').hidden));$('filterToggle').textContent=$('extraFilters').hidden?'Další filtry ▾':'Méně filtrů ▴'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatOnly&&!popoutMode)exitChatOnly()});
+if(typeof window!=='undefined')window.kcaExitChatOnly=exitChatOnly;
+$('fullreload').onchange=()=>{prefs.fullreload=$('fullreload').checked;applyStyle()};
+for(const id of ['size','font','bg','timestamps','classes','gamecolors'])$(id).onchange=e=>{prefs[id]=e.target.type==='checkbox'?e.target.checked:e.target.value;applyStyle()};
+$('colorTarget').onchange=showColor;$('customColor').oninput=e=>{const k=$('colorTarget').value;if(k){prefs.colors[k]=e.target.value;applyStyle()}};$('resetStyle').onclick=()=>{prefs={...defaults,colors:{}};applyStyle()};
+for(const id of ['search','from','to','items'])$(id).addEventListener(id==='search'?'input':'change',()=>{resetPages();update(true)});
+$('category').onchange=()=>{categoryChoice=$('category').value;resetPages();persistView();update(true)};
+$('newest').onchange=()=>{resetPages();persistView();update(true)};
+$('allChannels').onclick=setAllChannels;$('closeChannels').onclick=()=>$('channelPicker').open=false;
+document.addEventListener('click',e=>{if($('channelPicker').open&&!e.composedPath().includes($('channelPicker')))$('channelPicker').open=false});
+
+$('groupSave').onclick=()=>{saveGroup();update()};$('groupLoad').onclick=()=>loadGroup(activeGroup());$('groupWindow').onclick=()=>{const g=activeGroup();if(g)openChannelsWindow(g.channels)};
+$('groupDelete').onclick=()=>{const g=activeGroup();if(!g)return;groups=groups.filter(x=>x!==g);storageSet('kca-groups-v1',groups);renderGroups();update();$('groupResult').textContent='Skupina odstraněna.'};
+$('popout').onclick=()=>openChannelsWindow([...chosenChannels],true);
+$('bookmarksOnly').onclick=()=>{onlyBookmarks=!onlyBookmarks;resetPages();update(true)};
+$('statsFiltered').onchange=drawStats;
+$('keywords').value=alertPrefs.keywords;$('highlightKeywords').checked=!!alertPrefs.highlight;$('soundAlerts').checked=!!alertPrefs.sound;
+$('keywords').oninput=()=>{alertPrefs.keywords=$('keywords').value;storageSet('kca-alerts-v1',alertPrefs);update()};
+$('highlightKeywords').onchange=()=>{alertPrefs.highlight=$('highlightKeywords').checked;storageSet('kca-alerts-v1',alertPrefs);update()};
+$('soundAlerts').onchange=()=>{alertPrefs.sound=$('soundAlerts').checked;storageSet('kca-alerts-v1',alertPrefs);if(alertPrefs.sound)unlockAudio(true)};
+$('testSound').onclick=()=>unlockAudio(true);
+document.addEventListener('pointerdown',()=>{if(alertPrefs.sound&&!popoutMode&&(!audio||audio.state!=='running'))unlockAudio(false)},{passive:true});
+if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+ if(e.key==='kca-bookmarks-v1'){bookmarks=new Set(storageGet('kca-bookmarks-v1',[]));update()}
+ if(e.key==='kca-groups-v1'){groups=storageGet('kca-groups-v1',[]);renderGroups();update()}
+ if(e.key==='kca-alerts-v1'){alertPrefs={...alertPrefs,...storageGet('kca-alerts-v1',{})};$('keywords').value=alertPrefs.keywords;$('highlightKeywords').checked=!!alertPrefs.highlight;$('soundAlerts').checked=!!alertPrefs.sound;update()}
+});
+renderGroups();
+$('clear').onclick=()=>{onlyBookmarks=false;chosenChannels.clear();categoryChoice='';for(const id of ['search','category','from','to'])$(id).value='';$('items').checked=false;resetPages();persistView();update(true)};
+$('mix').onclick=()=>setMode('mix');$('split').onclick=()=>setMode('split');function setMode(m){mode=m;persistView();update(true)}
+$('prev').onclick=()=>{$('follow').checked=false;page--;persistView();update()};$('next').onclick=()=>{$('follow').checked=false;page++;persistView();update()};$('follow').onchange=()=>{persistView();update(true)};
+$('filtered').onclick=()=>{const text=filtered.map(r=>'['+r.time+'] ['+r.channel+'] '+(r.author?r.author+': ':'')+plain(r.message,true)).join('\n');if(android){KCAAndroid.exportText('\ufeff'+text);return;}const u=URL.createObjectURL(new Blob(['\ufeff',text],{type:'text/plain;charset=utf-8'}));let a=elem('a');a.href=u;a.download='Kamdar-filtrovane.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),500)};
+const local=android||location.protocol!=='file:'&&['127.0.0.1','localhost'].includes(location.hostname);
+async function fetchJSON(url,options){
+ if(android){
+  const u=new URL(url,location.href);let raw;
+  if(u.pathname==='/api/poll')raw=KCAAndroid.poll(u.searchParams.get('after')||'0',u.searchParams.get('archive')||'');
+  else if(u.pathname==='/api/status')raw=KCAAndroid.status();
+  else if(['/api/export','/api/importlog'].includes(u.pathname))raw=KCAAndroid.importText(JSON.parse(options.body).text);
+  else throw Error('Neznámý lokální požadavek');
+  const val=JSON.parse(raw);if(val.error)throw Error(val.error);return val;
+ }
+ const u=new URL(url,location.href);
+ const get=!options||!options.method||options.method==='GET';
+ if(get)u.searchParams.set('_',Date.now().toString());
+ let timer, controller=new AbortController();
+ try{
+  timer=setTimeout(()=>controller.abort(),5000);
+  const res=await fetch(u.href,{cache:'no-store',...options,signal:controller.signal});
+  const value=await res.json();if(!res.ok)throw Error(value.error||res.status);return value;
+ }catch(e){
+  if(!get||!(e instanceof TypeError||e.name==='AbortError'))throw e;
+  // Some browser/extension combinations reject fetch but allow same-origin XHR.
+  return new Promise((resolve,reject)=>{const x=new XMLHttpRequest();x.open('GET',u.href,true);x.timeout=5000;
+   x.onload=()=>{try{const value=JSON.parse(x.responseText);if(x.status!==200)throw Error(value.error||x.status);resolve(value)}catch(err){reject(err)}};
+   x.onerror=()=>reject(Error('Spojení odmítnuto'));x.ontimeout=()=>reject(Error('Server neodpověděl'));x.send();
+  });
+ }finally{clearTimeout(timer)}
+}
+let afterSeq=rows.reduce((m,r)=>Math.max(m,r.seq||0),0);
+let rowIds=new Set(rows.map(r=>r.id));
+async function refresh(force=false){
+ if(!local||busy||(!force&&!sync&&!initialPoll))return;busy=true;let more=false;
+ try{
+  const a=await fetchJSON('/api/poll?after='+afterSeq+'&archive='+encodeURIComponent(archiveId));
+  const s=a.status;serverOk=true;token=s.token;$('token').textContent=token;$('tokenWrap').hidden=android;
+  $('connectionInfo').textContent=(android?'Android · ':'Server ')+(s.version||'1.5.0')+' · archiv '+s.count.toLocaleString('cs-CZ')+' zpráv'+(s.storage?' · '+s.storage:'')+'. Záznam pokračuje i při vypnutém živém zobrazení.';
+  const m=s.transport||{};
+  $('transportInfo').textContent='Pakety '+(m.packets??'—')+' · složené zprávy '+(m.messages??'—')+' · neúplné '+(m.partial??'—')+' · fronta hry '+(m.pending??'—')+' · opakování '+(m.retry??'—')+' · zápis '+(m.writeQueue??'—')+' · poslední kompletní zpráva '+(m.lastMessage||'—')+' · poslední heartbeat '+(m.heartbeatAt||'—')+' · záznamy ve hře '+(m.gameCount??'—')+(s.exportPending?' · HTML/TXT se připravuje':'');
+  $('bridgeStatus').textContent=(s.bridge||'Přenos ze hry: čekám na log nebo import.')+(m.pending>0?' · fronta '+m.pending:'');$('bridgeStatus').className='status2 '+(s.bridgeConnected?'ok':'bad');
+  if(a.reset || (!archiveId&&afterSeq>0&&s.count===0)){rows=[];rowIds.clear();afterSeq=0;initialPoll=true;resetPages()}
+  archiveId=s.archiveId;
+  const fresh=[];
+  for(const r of a.rows){afterSeq=Math.max(afterSeq,r.seq||0);if(!rowIds.has(r.id)){rows.push(r);rowIds.add(r.id);fresh.push(r)}}
+  more=!!a.more;
+  if(fresh.length||a.reset||(!more&&initialPoll)){arrivalAlerts(fresh);if(!initialPoll||!more||rows.length===fresh.length||rows.length%5000===0)update(true)}
+  if(!more)initialPoll=false;
+  if(initialPoll)$('summary').textContent='Načítám historii '+rows.length.toLocaleString('cs-CZ')+' / '+s.count.toLocaleString('cs-CZ');
+  $('status').textContent=initialPoll?'Načítám historii '+rows.length.toLocaleString('cs-CZ')+' / '+s.count.toLocaleString('cs-CZ'):(s.error||s.activity)+' • '+s.count.toLocaleString('cs-CZ')+' zpráv';
+ }catch(e){serverOk=false;$('status').textContent='Server nedostupný – '+e.message;$('bridgeStatus').textContent='Zkontroluj, zda je spuštěn START.bat nebo Android aplikace; připojení zkusím znovu.';$('bridgeStatus').className='status2 bad'}finally{busy=false;showSync();if(more&&(force||sync||initialPoll))setTimeout(()=>refresh(force),20)}
+}
+function showSync(){$('sync').textContent=sync?(serverOk?'● Živě':'○ Připojuji…'):'Ⅱ Pozastaveno';$('sync').setAttribute('aria-pressed',String(sync))}
+$('sync').onclick=()=>{sync=!sync;showSync();if(sync)refresh(true)};
+$('reload').onclick=()=>local?refresh(true):location.reload();
+$('reloadHistory').onclick=()=>{if(!local){location.reload();return}if(busy){setTimeout(()=>$('reloadHistory').onclick(),150);return}rows=[];rowIds.clear();afterSeq=0;archiveId='';initialPoll=true;resetPages();update(true);refresh(true)};
+$('copyToken').onclick=async()=>{try{await navigator.clipboard.writeText(token);$('importResult').textContent='Token zkopírován.'}catch{$('importResult').textContent='Označ token a stiskni Ctrl+C.'}};
+function importPayload(text){
+ const raw=String(text||'').replace(/^\ufeff/,'');
+ if(/^\s*<!doctype html|^\s*<html/i.test(raw)){
+  const m=raw.match(/<script\b[^>]*\bid=["']data["'][^>]*>([\s\S]*?)<\/script\s*>/i);
+  if(!m)throw Error('HTML neobsahuje archiv KCA.');
+  const d=JSON.parse(m[1]);if(!Array.isArray(d))throw Error('Neplatný HTML archiv.');
+  return 'KCA1\n'+d.map(r=>JSON.stringify(r)).join('\n');
+ }
+ if(raw.trimStart().startsWith('[')&&raw.trimStart()[1]==='{'){const d=JSON.parse(raw);return 'KCA1\n'+d.map(r=>JSON.stringify(r)).join('\n')}
+ return raw;
+}
+async function doImport(text,refreshAfter=true){
+ try{
+  if(!local)throw Error('Otevři živý archiv pro import.');if(!token){const s=await fetchJSON('/api/status');token=s.token}
+  text=importPayload(text);const isExport=text.trimStart().startsWith('KCA1')||text.trimStart().startsWith('{');
+  let added=0,errors=0;
+  // Split structured history into small batches so large archives can be restored.
+  const batches=isExport?text.split(/\r?\n/).filter(x=>x.trim()&&x.trim()!=='KCA1'):[text];
+  for(let i=0;i<batches.length;){
+   const lines=[];let size=0;
+   while(i<batches.length&&(lines.length===0||size+batches[i].length<1000000)&&lines.length<1000){size+=batches[i].length;lines.push(batches[i++])}
+   const part=isExport?'KCA1\n'+lines.join('\n'):lines[0];
+   const res=await fetchJSON(isExport?'/api/export':'/api/importlog',{method:'POST',headers:{'Content-Type':'application/json','X-KCA-Token':token},body:JSON.stringify({text:part})});added+=res.added;errors+=res.errors;
+  }
+  $('importResult').textContent='Přidáno '+added+' zpráv, chybné řádky: '+errors+'.';if(refreshAfter)await refresh(true);return {added,errors}
+ }catch(e){$('importResult').textContent=e.message;throw e}
+}
+$('doImport').onclick=()=>doImport($('paste').value).catch(()=>{});
+$('file').onchange=async e=>{const files=Array.from(e.target.files||[]);let total=0,bad=0,failed=0;for(const f of files){try{if(f.size>100*1024*1024)throw Error('Soubor přesahuje 100 MB.');const r=await doImport(await f.text(),false);total+=r.added;bad+=r.errors}catch{failed++}}$('importResult').textContent='Přidáno '+total+' zpráv · chyby '+bad+' · neúspěšné soubory '+failed;await refresh(true);e.target.value=''};
+if(android){
+ $('connectionInfo').textContent='Načítám místní databázi Android…';
+ $('txtLink').href='#';$('txtLink').onclick=e=>{e.preventDefault();KCAAndroid.exportAllTxt()};
+ $('jsonlLink').href='#';$('jsonlLink').onclick=e=>{e.preventDefault();KCAAndroid.nativeAction('export')};
+ $('file').parentElement.style.display='none';$('fullreload').parentElement.style.display='none';$('androidActions').hidden=false;
+ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-native]');if(b){KCAAndroid.nativeAction(b.dataset.native);return}const a=e.target.closest?.('a');if(a&&a.getAttribute('href')==='/health'){e.preventDefault();refresh(true);return}if(a&&/^https:\/\/(www\.wowhead\.com|lasthavens\.com)\//.test(a.href)){e.preventDefault();KCAAndroid.openLink(a.href)}});
+}
+if(!local){sync=false;initialPoll=false;$('sync').disabled=true;$('status').textContent='Offline uložený HTML archiv';$('bridgeStatus').textContent='Offline náhled – přenos neprobíhá.';$('connectionInfo').textContent='Offline režim. Filtry a formátování fungují; pro živé zprávy otevři START.bat.'}
+showSync();applyStyle();switchTab('chat');setChatOnly(popoutMode);update(true);if(local){refresh(true);setInterval(()=>refresh(),1000);setInterval(()=>{if(sync&&prefs.fullreload&&!serverOk&&!busy&&!$('paste').value&&activeTab!=='import')location.reload()},8000)}
+</script></body></html>

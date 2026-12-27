@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'cz.kamdar.chatarchive'
+ compileSdk 35
+ defaultConfig { applicationId 'cz.kamdar.chatarchive'; minSdk 26; targetSdk 35; versionCode 150; versionName '1.5.0-android' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}

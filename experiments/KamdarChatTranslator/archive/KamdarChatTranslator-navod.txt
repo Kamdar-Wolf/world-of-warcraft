@@ -1,0 +1,46 @@
+KAMDAR CHAT TRANSLATOR 0.1.0 – experimentální verze pro LastHavens 3.3.5a
+
+CO JE POTŘEBA
+- Existující správce addonů pro webovou hru (například tvůj Tampermonkey Addon Manager).
+- Tampermonkey a Chrome/Edge s lokálním Translator a LanguageDetector API, nebo LM Studio s lokálním serverem.
+- Pro automatický příjem musí prohlížeč umožnit sdílet herní kartu nebo okno.
+- Nevyžaduje se žádný placený API klíč. Lokální modely mohou při prvním použití potřebovat stažení.
+
+INSTALACE
+1. Do správce addonů importuj samostatný soubor KamdarChatTranslator-addon.zip. Nerozbaluj jej do správce.
+2. Zapni addon ve správci, obnov stránku hry, případně povol addon v seznamu AddOns na výběru postavy.
+3. V Tampermonkey vytvoř nový skript, smaž výchozí obsah a vlož celý obsah KamdarChatTranslator.user.js. Ulož Ctrl+S. Obnov https://lasthavens.com/play.
+4. Panel se objeví vpravo dole. Přes záhlaví jej lze přesunout, tlačítkem mínus sbalit. Barevný pruh addonu nahoře vlevo je normální (lokální datový přenos).
+5. V Chrome/Edge vyber lokální překladač, vstupní jazyk Angličtina (pro první test), výstupní jazyk Angličtina. Klikni Připravit model. Potom Test překladu (testuje překlad bez hry).
+6. Klikni Spustit příjem a ve výběru sdílení vyber kartu s hrou (ve Firefoxu případně celé okno). Zvuk není potřeba. Panel má oznámit nalezení addonu.
+7. Ve hře zadej /kct test. V panelu má přibýt anglický originál a zelený český překlad. Pak nech příjem zapnutý.
+8. Vstupní jazyk můžeš přepnout na Automaticky a opět kliknout Připravit model. Pro nový rozpoznaný jazyk může Chrome vyžadovat ruční přípravu příslušného jazykového modelu: vyber jazyk, klikni Připravit model, vrať Automaticky, klikni Znovu přeložit chyby.
+
+FIREFOX / LM STUDIO
+- Otevři LM Studio, načti vícejazyčný model (např. Qwen2.5 Instruct), v Developer spusť Local Server na 127.0.0.1:1234. Nezapínej přístup z lokální sítě. V panelu vyber LM Studio a klikni Připravit model. Pokud máš více modelů, nastav jejich přesný identifikátor. Překlad je lokální, bez API klíče, ale vyžaduje výkon zařízení.
+
+ODCHOZÍ ZPRÁVA
+- Napiš text do panelu, vyber výstupní jazyk, klikni Přeložit zprávu. Zkontroluj výsledek, klikni Kopírovat překlad. Otevři ve hře kanál, vlož Ctrl+V a odešli Enter. Nic se neodesílá automaticky.
+
+PŘÍKAZY
+/kct test – vloží zkušební zprávu do přenosu
+/kct world – jen kanály s názvem obsahujícím world
+/kct all – všechny běžné číslované kanály
+/kct top nebo /kct bottom – přesun barevného pruhu vlevo nahoru/dolů
+/kct off – vypne přenos a schová pruh
+/kct on – zapne přenos
+/kct help – nápověda
+
+OMEZENÍ
+- Překlady se zobrazují v samostatném panelu nad hrou, ne v původním Lua chatovém okně. Původní chat se nemění. Odchozí zprávy se vkládají ručně.
+- Sdílení obrazu je zpracováváno lokálně, obraz není odesílán na server. Vyber pouze herní kartu nebo okno. Při ukončení hry se sdílení zastaví; můžeš jej kdykoliv zastavit tlačítkem.
+- Nezakrývej barevný pruh překladovým panelem. Pokud jej panel nenajde, použij /kct top nebo /kct bottom, zvětši UI scale, nech hru v popředí, nepoužívej celoobrazovkový režim samotného canvasu. Snímek musí pruh zachytit beze ztráty barev a dostatečně velký.
+- Přenos není ověřený v reálném klientu LastHavens, ani na Androidu. Kontrola syntaxe JS, simulace Lua v 5.4 (nikoli skutečný WoW Lua 5.1) a syntetické testy dekodéru prošly. Skutečné zachycení a dostupnost modelů závisí na prohlížeči a klientovi.
+- Rychlý chat může zahltit frontu. Přenos zobrazí jeden paket po 0,7 s; delší zprávy potřebují více paketů. Zprávy mohou být při výpadku snímání nebo přetížení vynechány. Nejde o kompletní archiv chatu.
+- Originální WoW odkazy jsou v panelu pouze čitelný text, nikoli klikatelné herní odkazy. Kvalita překladu slangu není zaručena.
+- Nejde o oficiální addon LastHavens. Před použitím ověř pravidla serveru pro vlastní addony a uživatelské skripty.
+
+DIAGNOSTIKA
+- Když nefunguje Test překladu: problém v překladovém modelu, nikoli v addonu.
+- Když funguje Test překladu, ale ne /kct test: problém v lokálním obrazovém přenosu. Zkontroluj barevný pruh, stav sdílení a hlášení panelu.
+- Když funguje /kct test, ale ne World Chat: vyzkoušej /kct all, pravděpodobně jde o jiné pojmenování kanálu.

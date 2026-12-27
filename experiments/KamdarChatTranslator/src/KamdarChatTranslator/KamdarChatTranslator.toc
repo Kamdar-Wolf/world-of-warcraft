@@ -1,0 +1,7 @@
+## Interface: 30300
+## Title: Kamdar Chat Translator
+## Notes: Offline World chat phrase translator for WoW 3.3.5a
+## Author: Kamdar
+## Version: 0.3.0
+## SavedVariables: KCT335DB
+KamdarChatTranslator.lua

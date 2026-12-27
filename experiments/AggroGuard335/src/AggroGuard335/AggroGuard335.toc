@@ -1,0 +1,6 @@
+## Interface: 30300
+## Title: AggroGuard335
+## Notes: Orientacni graficke elipsy u nepratel
+## Version: 3.1.0-experiment
+## SavedVariablesPerCharacter: AggroGuard335DB
+AggroGuard335.lua

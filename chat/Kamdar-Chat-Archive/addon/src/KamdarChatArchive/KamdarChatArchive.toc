@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: Kamdar Chat Archive
+## Notes: Lokalni archiv chatu, barvy a odkazy, export do TXT/HTML
+## Author: Kamdar
+## Version: 1.3.0
+## SavedVariables: KamdarChatArchiveDB
+KCAOptical.lua
+KamdarChatArchive.lua
