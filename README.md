@@ -12,6 +12,7 @@ Každý addon lze importovat samostatně přes správce addonů; v klasickém kl
 | [KamdarCombatMonitor](addons/combat/KamdarCombatMonitor/) | [ZIP 1.1.0](addons/combat/KamdarCombatMonitor/downloads/KamdarCombatMonitor-1.1.0.zip) | DPS, HP a historie bojů | `/kcm` |
 | [KamdarMiningIntelligence](addons/professions/KamdarMiningIntelligence/) | [ZIP 1.0.1](addons/professions/KamdarMiningIntelligence/downloads/KamdarMiningIntelligence-1.0.1.zip) | Mapa vlastních těžeb, trasy a statistiky | `/kmi` |
 | [KamdarAuctionAdvisor](addons/economy/KamdarAuctionAdvisor/) | [ZIP 1.0.1](addons/economy/KamdarAuctionAdvisor/downloads/KamdarAuctionAdvisor-1.0.1.zip) | Pozorované ceny aukce a výnosy | `/kaa` |
+| [WoWTranslator CZ](chat/WoWTranslatorCZ/) | [ZIP 3.2.1](chat/WoWTranslatorCZ/downloads/WoWTranslator-CZ-3.2.1-Offline.zip) | Offline překlad EN/ES/RU do češtiny přímo v herním chatu | `/wtr` |
 | [Kamdar Chat Archive](chat/Kamdar-Chat-Archive/) | [Windows 1.5.0](chat/Kamdar-Chat-Archive/downloads/Kamdar-Chat-Archive-1.5.0.zip) / [APK 1.5.0](chat/Kamdar-Chat-Archive/downloads/Kamdar-Chat-Archive-Android-1.5.0.apk) | Archiv chatu, optický přenos, lokální DB a Google Disk | `/kca` |
 | [LastHavens Addon Manager](userscripts/LastHavens-Addon-Manager/) | [0.3.6](https://raw.githubusercontent.com/Kamdar-Wolf/world-of-warcraft/main/userscripts/LastHavens-Addon-Manager/Lasthavens-Addon-Manager.user.js) | Import ZIP addonů do webového klienta | menu správce userscriptů |
 
@@ -26,7 +27,7 @@ Každý addon lze importovat samostatně přes správce addonů; v klasickém kl
 - `addons/combat/` – boj, DPS, Feral.
 - `addons/professions/` – těžba.
 - `addons/economy/` – aukce.
-- `chat/` – archivace chatu a desktop, Android, Lua addon a Apps Script.
+- `chat/` – překlad a archivace chatu, Lua addony, desktop, Android a Apps Script.
 - `userscripts/` – správce addonů.
 - `experiments/` – neověřené / pozastavené projekty.
 - `archive/` – historické zdrojové snapshoty.
